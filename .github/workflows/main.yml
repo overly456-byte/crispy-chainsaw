@@ -1,0 +1,16 @@
+name: elf
+on: [push, workflow_dispatch]
+jobs:
+  elf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update && sudo apt-get install -y clang-18 lld-18 llvm-18
+          curl -fLo sdk.zip https://github.com/ps5-payload-dev/sdk/releases/latest/download/ps5-payload-sdk.zip
+          sudo unzip -q sdk.zip -d /opt
+          unzip -o phonepad.zip
+          export PATH=/usr/lib/llvm-18/bin:$PATH
+          make -C phonepad PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+      - uses: actions/upload-artifact@v4
+        with: { name: phonepad-elf, path: phonepad/phonepad.elf }
